@@ -1,0 +1,16 @@
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+Testing/
+_deps/
+venv/
+venv-utest/
+.pytest_cache/
+__pycache__/
+.git/
+.gitignore
+.devcontainer/
+.vscode/
+*.log
+.DS_Store

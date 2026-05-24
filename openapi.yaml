@@ -1,0 +1,461 @@
+openapi: 3.0.3
+info:
+  title: Fitness Tracker API
+  version: "1.0.0"
+  description: Variant 14 fitness tracker REST API for labs 2-6.
+servers:
+  - url: http://localhost:8080
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/auth/register:
+    post:
+      security: []
+      summary: Register user and issue token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreateRequest'
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "409":
+          $ref: '#/components/responses/Conflict'
+  /api/v1/auth/login:
+    post:
+      security: []
+      summary: Login and issue token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [login, password]
+              properties:
+                login:
+                  type: string
+                password:
+                  type: string
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/users:
+    post:
+      security: []
+      summary: Create new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreateRequest'
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "409":
+          $ref: '#/components/responses/Conflict'
+  /api/v1/users/by-login/{login}:
+    get:
+      security: []
+      summary: Find user by login
+      parameters:
+        - name: login
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/users/search:
+    get:
+      security: []
+      summary: Search users by first and last name masks
+      parameters:
+        - name: first_name
+          in: query
+          schema:
+            type: string
+        - name: last_name
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserResponse'
+  /api/v1/exercises:
+    post:
+      security: []
+      summary: Create exercise
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExerciseCreateRequest'
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExerciseResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+    get:
+      security: []
+      summary: List exercises
+      responses:
+        "200":
+          description: Exercises
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExerciseResponse'
+  /api/v1/workouts:
+    post:
+      summary: Create workout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkoutCreateRequest'
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutResponse'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/workouts/{workout_id}/exercises:
+    post:
+      summary: Add exercise to workout
+      parameters:
+        - name: workout_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddExerciseToWorkoutRequest'
+      responses:
+        "200":
+          description: Updated workout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutResponse'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/users/{user_id}/workouts:
+    get:
+      summary: Get user workout history
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Workouts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkoutResponse'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+  /api/v1/users/{user_id}/workout-stats:
+    get:
+      summary: Get workout statistics for period
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: date_from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: date_to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkoutStatsResponse'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "404":
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: Conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    UserCreateRequest:
+      type: object
+      required: [login, first_name, last_name, password]
+      properties:
+        login:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+    UserResponse:
+      type: object
+      required: [id, login, first_name, last_name, created_at, updated_at]
+      properties:
+        id:
+          type: integer
+        login:
+          type: string
+        first_name:
+          type: string
+        last_name:
+          type: string
+        email:
+          type: string
+        created_at:
+          type: string
+        updated_at:
+          type: string
+    AuthResponse:
+      type: object
+      required: [token, token_type, user]
+      properties:
+        token:
+          type: string
+        token_type:
+          type: string
+          example: Bearer
+        user:
+          $ref: '#/components/schemas/UserResponse'
+    ExerciseCreateRequest:
+      type: object
+      required: [name, calories_per_hour]
+      properties:
+        name:
+          type: string
+        muscle_group:
+          type: string
+        calories_per_hour:
+          type: integer
+          minimum: 1
+    ExerciseResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        muscle_group:
+          type: string
+        calories_per_hour:
+          type: integer
+        created_at:
+          type: string
+        updated_at:
+          type: string
+    WorkoutCreateRequest:
+      type: object
+      required: [user_id, title, started_at]
+      properties:
+        user_id:
+          type: integer
+        title:
+          type: string
+        started_at:
+          type: string
+          example: "2026-05-24T08:00:00Z"
+        notes:
+          type: string
+    AddExerciseToWorkoutRequest:
+      type: object
+      required: [exercise_id, duration_minutes]
+      properties:
+        exercise_id:
+          type: integer
+        duration_minutes:
+          type: integer
+          minimum: 1
+        sets:
+          type: integer
+          minimum: 0
+        reps:
+          type: integer
+          minimum: 0
+        weight_kg:
+          type: number
+          minimum: 0
+        distance_km:
+          type: number
+          minimum: 0
+    WorkoutExerciseResponse:
+      type: object
+      properties:
+        exercise_id:
+          type: integer
+        exercise_name:
+          type: string
+        duration_minutes:
+          type: integer
+        sets:
+          type: integer
+        reps:
+          type: integer
+        weight_kg:
+          type: number
+        distance_km:
+          type: number
+        calories:
+          type: integer
+    WorkoutResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        title:
+          type: string
+        started_at:
+          type: string
+        notes:
+          type: string
+        exercises:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkoutExerciseResponse'
+        created_at:
+          type: string
+        updated_at:
+          type: string
+    WorkoutStatsResponse:
+      type: object
+      properties:
+        user_id:
+          type: integer
+        date_from:
+          type: string
+        date_to:
+          type: string
+        workouts_count:
+          type: integer
+        exercises_count:
+          type: integer
+        total_duration_minutes:
+          type: integer
+        total_sets:
+          type: integer
+        total_reps:
+          type: integer
+        total_weight_kg:
+          type: number
+        total_distance_km:
+          type: number
+        total_calories:
+          type: integer
+    ErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+
